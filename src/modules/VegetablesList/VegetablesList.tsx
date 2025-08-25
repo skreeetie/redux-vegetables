@@ -2,18 +2,17 @@ import { useEffect, useState } from "react";
 import { Vegetable } from "../../components/Vegetable/Vegetable";
 import style from "./style.module.scss";
 import Loader from "../../assets/loader.svg?react";
-
-interface Data {
-  id: number;
-  name: string;
-  price: number;
-  image: string;
-  category: string;
-}
+import type { Data } from "../../env/Products.env";
+import { useTypedDispatch, useTypedSelector } from "../../hooks/redux";
+import { fetchProducts } from "../../reducers/ProductsThunk";
 
 export const VegetablesList = () => {
   const [data, setData] = useState<Data[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  // const [isLoading, setIsLoading] = useState<boolean>(false);
+  const { isLoading, productsList } = useTypedSelector(
+    (state) => state.products
+  );
+  const dispatch = useTypedDispatch();
   const loadingCards = [1, 2, 3, 4, 5, 6, 7, 8];
   const loadData = async () => {
     setIsLoading(true);
@@ -25,8 +24,8 @@ export const VegetablesList = () => {
     setIsLoading(false);
   };
   useEffect(() => {
-    loadData();
-  }, []);
+    dispatch(fetchProducts());
+  }, [dispatch]);
   return (
     <section className={style.container}>
       <h2 className={style.title}>Catalog</h2>
@@ -41,7 +40,7 @@ export const VegetablesList = () => {
                 </div>
               );
             })
-          : data.map((item) => {
+          : productsList.map((item) => {
               return (
                 <Vegetable
                   key={item.id}
