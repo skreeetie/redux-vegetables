@@ -4,8 +4,8 @@ import Add from "../../assets/add.svg?react";
 import Subtract from "../../assets/subtract.svg?react";
 import Cart from "../../assets/greencart.svg?react";
 import { useAmount } from "../../hooks/useAmount";
-import { useContext } from "react";
-import { CartList } from "../../context/CartList";
+import { useTypedDispatch, useTypedSelector } from "../../hooks/redux";
+import { addToCart, editCart } from "../../reducers/CartSlice";
 
 interface VegetableProps {
   id: number;
@@ -16,7 +16,8 @@ interface VegetableProps {
 
 export const Vegetable = ({ id, name, price, image }: VegetableProps) => {
   const [amount, setAmount] = useAmount(1);
-  const { cartList, setCartList } = useContext(CartList);
+  const cartList = useTypedSelector((state) => state.cart.cartList);
+  const dispatch = useTypedDispatch();
   return (
     <div key={id} className={style.card}>
       <img src={image} width={276} height={276} alt={name} />
@@ -66,45 +67,29 @@ export const Vegetable = ({ id, name, price, image }: VegetableProps) => {
           }}
           className={style.button}
           onClick={() => {
-            if (
-              setCartList &&
-              cartList &&
-              !cartList.find((item) => item.id === id)
-            ) {
-              setCartList((prev) => {
-                return [
-                  ...prev,
-                  {
-                    id: id,
-                    name: name,
-                    count: Number(amount),
-                    price: price,
-                    image: image,
-                  },
-                ];
-              });
-            } else if (
-              setCartList &&
-              cartList &&
-              cartList.find((item) => item.id === id)
-            ) {
-              setCartList((prev) => {
-                const count = prev.find((item) => item.id === id)?.count;
-                const newList = prev.filter((item) => item.id !== id);
-                if (count) {
-                  return [
-                    ...newList,
-                    {
-                      id: id,
-                      name: name,
-                      count: Number(amount) + count,
-                      price: price,
-                      image: image,
-                    },
-                  ];
-                }
-                return [...prev];
-              });
+            if (!cartList.find((item) => item.id === id)) {
+              dispatch(
+                addToCart({
+                  id,
+                  name,
+                  count: Number(amount),
+                  price,
+                  image,
+                })
+              );
+            } else {
+              const count = cartList.find((item) => item.id === id)?.count;
+              if (count) {
+                dispatch(
+                  editCart({
+                    id,
+                    name,
+                    count: Number(amount) + count,
+                    price,
+                    image,
+                  })
+                );
+              }
             }
           }}
         >

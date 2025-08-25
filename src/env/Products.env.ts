@@ -3,5 +3,8 @@ export type Data = {
   name: string;
   price: number;
   image: string;
-  category: string;
+};
+
+export type ModalData = Data & {
+  count: number;
 };

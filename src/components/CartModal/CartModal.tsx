@@ -1,10 +1,9 @@
-import { useContext } from "react";
 import { ModalCard } from "../ModalCard/ModalCard";
 import style from "./style.module.scss";
-import { CartList } from "../../context/CartList";
+import { useTypedSelector } from "../../hooks/redux";
 
 export const CartModal = () => {
-  const { cartList, setCartList } = useContext(CartList);
+  const cartList = useTypedSelector((state) => state.cart.cartList);
   return (
     <div className={style.modal}>
       {cartList &&
@@ -17,7 +16,6 @@ export const CartModal = () => {
               price={item.price}
               count={item.count}
               image={item.image}
-              setCartList={setCartList}
             />
           );
         })}

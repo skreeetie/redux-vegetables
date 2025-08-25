@@ -3,8 +3,9 @@ import Subtract from "../../assets/subtract.svg?react";
 import Add from "../../assets/add.svg?react";
 import style from "./style.module.scss";
 import { useAmount } from "../../hooks/useAmount";
-import type { CartItem } from "../../context/CartList";
 import { useEffect } from "react";
+import { useTypedDispatch } from "../../hooks/redux";
+import { deleteItem, editAmount } from "../../reducers/CartSlice";
 
 interface ModalProps {
   id: number;
@@ -12,18 +13,11 @@ interface ModalProps {
   price: number;
   count: number;
   image: string;
-  setCartList?: React.Dispatch<React.SetStateAction<CartItem[]>>;
 }
 
-export const ModalCard = ({
-  id,
-  name,
-  price,
-  count,
-  image,
-  setCartList,
-}: ModalProps) => {
+export const ModalCard = ({ id, name, price, count, image }: ModalProps) => {
   const [amount, setAmount] = useAmount(count);
+  const dispatch = useTypedDispatch();
   useEffect(() => {
     setAmount(count);
   }, [count, setAmount]);
@@ -53,20 +47,15 @@ export const ModalCard = ({
           color="#dee2e6"
           onClick={() => {
             setAmount(Number(amount) - 1);
-            if (setCartList && Number(amount) - 1 < 1) {
-              setCartList((prev) => prev.filter((item) => item.id !== id));
+            if (Number(amount) - 1 < 1) {
+              dispatch(deleteItem({ id }));
             }
-            if (setCartList) {
-              setCartList((prev) => {
-                const arr = [...prev];
-                for (let i = 0; i < arr.length; i++) {
-                  if (arr[i].id === id) {
-                    arr[i].count = Number(amount) - 1;
-                  }
-                }
-                return arr;
-              });
-            }
+            dispatch(
+              editAmount({
+                id,
+                count: Number(amount) - 1,
+              })
+            );
           }}
         >
           <Subtract width={12} height={12} />
@@ -77,17 +66,12 @@ export const ModalCard = ({
           className={style.input}
           onChange={(e) => {
             setAmount(e.target.value);
-            if (setCartList) {
-              setCartList((prev) => {
-                const arr = [...prev];
-                for (let i = 0; i < arr.length; i++) {
-                  if (arr[i].id === id) {
-                    arr[i].count = Number(e.target.value);
-                  }
-                }
-                return arr;
-              });
-            }
+            dispatch(
+              editAmount({
+                id,
+                count: Number(e.target.value),
+              })
+            );
           }}
         />
         <ActionIcon
@@ -97,17 +81,12 @@ export const ModalCard = ({
           color="#dee2e6"
           onClick={() => {
             setAmount(Number(amount) + 1);
-            if (setCartList) {
-              setCartList((prev) => {
-                const arr = [...prev];
-                for (let i = 0; i < arr.length; i++) {
-                  if (arr[i].id === id) {
-                    arr[i].count = Number(amount) + 1;
-                  }
-                }
-                return arr;
-              });
-            }
+            dispatch(
+              editAmount({
+                id,
+                count: Number(amount) + 1,
+              })
+            );
           }}
         >
           <Add width={12} height={12} />
